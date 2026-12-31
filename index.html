@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClashPilot — Live Multi-Account Dashboard</title>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-topbar: #0c121e;
+      --bg-card: #111827;
+      --bg-card-alt: #162033;
+      --bg-input: #0a0f1a;
+      --border: #1e293b;
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f5b041;
+      --gold-bar: #eab308;
+      --elixir-bar: #c026d3;
+      --de-bar: #94a3b8;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --purple: #c084fc;
+      --red: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--txt);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+    .brand-sub { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.8px; }
+
+    .status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot.idle { background: var(--blue); }
+    .dot.err { background: var(--red); }
+
+    .btn {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #0ea5e9; }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 18px 0;
+    }
+
+    /* KPI Hero Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.5;
+    }
+    .c-gold { color: #facc15; }
+    .c-elixir { color: #e879f9; }
+    .c-de { color: #cbd5e1; }
+    .c-green { color: var(--green); }
+    .c-blue { color: var(--blue); }
+    .c-purple { color: var(--purple); }
+    .c-red { color: var(--red); }
+
+    /* Timeline Banner */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .section-title { font-size: 14px; font-weight: 800; color: var(--gold); }
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
+    }
+    .tl-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .tl-eta {
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .tl-eta.ready { color: var(--green); }
+
+    /* Accounts 3-Column Grid */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .acc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+    .acc-card.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 176, 65, 0.35);
+    }
+    .acc-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .acc-left { display: flex; align-items: center; gap: 8px; }
+    .acc-name { font-size: 16px; font-weight: 800; }
+    .th-tag {
+      background: #1f293d;
+      color: var(--gold);
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .b-badge {
+      background: #16243d;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    /* Resource Bars */
+    .res-list { display: flex; flex-direction: column; gap: 5px; }
+    .res-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .res-icon { width: 18px; text-align: center; }
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .res-val {
+      width: 58px;
+      text-align: right;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .divider { height: 1px; background: var(--border); }
+
+    /* Upgrade Sections */
+    .upg-sec { display: flex; flex-direction: column; gap: 3px; }
+    .upg-title { font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
+    .upg-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 0 1px 6px;
+    }
+    .upg-name { color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
+    .upg-eta { color: var(--gold); font-weight: 700; }
+    .upg-eta.ready { color: var(--green); }
+    .upg-idle { color: var(--green); font-family: Consolas, monospace; font-size: 12px; padding-left: 6px; }
+    .upg-muted { color: var(--muted); font-family: Consolas, monospace; font-size: 12px; padding-left: 6px; }
+
+    .acc-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+    }
+
+    /* Recent Battles Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { font-family: Consolas, monospace; }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+
+    .banner-err {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid var(--red);
+      color: #fecdd3;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .accounts-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 14px; }
+      .container { padding: 12px 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">CLASHPILOT LIVE</div>
+      <div class="brand-sub" id="subMeta">MULTI-ACCOUNT TRACKER • LOADING...</div>
+    </div>
+    <div class="status-strip">
+      <div class="pill"><span class="dot idle" id="stateDot"></span><span id="stateText">CONNECTING...</span></div>
+      <div class="pill">👤 <span id="activeAcc">--</span></div>
+      <div class="pill">🔄 Cycle #<span id="cycleNum">0</span></div>
+      <div class="pill">🕒 <span id="updatedAt">--</span></div>
+      <button class="btn" onclick="fetchStats(true)">↻ Refresh</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="banner-err" id="errBanner"></div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label c-gold">All-Account Builders</div>
+        <div class="kpi-value" id="kpiBuilders">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label c-blue">Session Total Gained</div>
+        <div class="kpi-value" id="kpiSession">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label c-green">Farming Velocity</div>
+        <div class="kpi-value" id="kpiVelocity">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label c-purple">Lifetime Totals</div>
+        <div class="kpi-value" id="kpiLifetime">--</div>
+      </div>
+    </section>
+
+    <!-- Soonest Finishing Timeline -->
+    <section class="section-card">
+      <div class="section-hdr">
+        <div class="section-title">⏱️ Soonest Finishing Upgrades Across All Villages</div>
+        <div style="font-size:11px;color:var(--muted)" id="autoRefreshLbl">Auto-refreshing every 30s</div>
+      </div>
+      <div class="timeline-grid" id="timelineGrid">
+        <div class="upg-muted">Waiting for stats.json...</div>
+      </div>
+    </section>
+
+    <!-- 9 Village Cards -->
+    <section class="accounts-grid" id="accountsGrid"></section>
+
+    <!-- Recent Battles -->
+    <section class="section-card">
+      <div class="section-hdr">
+        <div class="section-title" style="color:var(--blue)">⚔️ Recent Battles</div>
+        <div style="font-size:11px;color:var(--muted)" id="battleCountLbl">0 recorded</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Account</th>
+              <th>Gold</th>
+              <th>Elixir</th>
+              <th>Dark</th>
+              <th>Duration</th>
+              <th>Exit</th>
+            </tr>
+          </thead>
+          <tbody id="battlesBody">
+            <tr><td colspan="7" style="color:var(--muted)">No battles synced yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let latestData = null;
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtShort(n) {
+      n = Number(n || 0);
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
+      if (n >= 1_000) return Math.round(n / 1_000) + "k";
+      return String(n);
+    }
+
+    function fmtEta(sec) {
+      sec = Math.floor(sec);
+      if (sec <= 0) return "READY";
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (d > 0) return `${d}d ${h}h ${m}m`;
+      if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
+      if (m > 0) return (m < 10 && s > 0) ? `${m}m ${s}s` : `${m}m`;
+      return `${s}s`;
+    }
+
+    function renderAll() {
+      if (!latestData) return;
+      const nowSec = Date.now() / 1000;
+      const meta = latestData.meta || {};
+      const accounts = latestData.accounts || [];
+      const battles = latestData.recent_battles || [];
+
+      // Header
+      document.getElementById("subMeta").textContent =
+        `MULTI-ACCOUNT TRACKER • ${meta.version || "v5.1.0"} • ${accounts.length} VILLAGES`;
+      document.getElementById("stateText").textContent = meta.bot_state || "IDLE";
+      const dot = document.getElementById("stateDot");
+      dot.className = "dot" + (meta.bot_state === "ERROR_STATE" ? " err" : (meta.running ? "" : " idle"));
+      document.getElementById("activeAcc").textContent = meta.active_account || "--";
+      document.getElementById("cycleNum").textContent = meta.cycle_count || 0;
+      document.getElementById("updatedAt").textContent = meta.updated_pretty || meta.updated_at || "--";
+
+      // KPIs
+      let totFree = 0, totBusy = 0, totBuilders = 0, scannedCount = 0;
+      const timeline = [];
+
+      const cardsHtml = accounts.map(acc => {
+        const bInfo = acc.builders_info || {};
+        const loot = acc.loot || {};
+        const upgs = acc.upgrades || { BUILDING: [], ARMY: [], PET: [] };
+        const bStats = acc.battle_stats || {};
+
+        // Recalculate live free/busy builders based on finish_epoch vs browser clock
+        const bldgList = (upgs.BUILDING || []).map(it => ({
+          name: it.name,
+          rem: Math.max(0, Math.floor((it.finish_epoch || 0) - nowSec))
+        }));
+        const armyList = (upgs.ARMY || []).map(it => ({
+          name: it.name,
+          rem: Math.max(0, Math.floor((it.finish_epoch || 0) - nowSec))
+        }));
+        const petList = (upgs.PET || []).map(it => ({
+          name: it.name,
+          rem: Math.max(0, Math.floor((it.finish_epoch || 0) - nowSec))
+        }));
+
+        const totalB = bInfo.total || acc.builders || 5;
+        let busyB = bldgList.filter(x => x.rem > 0).length;
+        let freeB = Math.max(0, totalB - busyB);
+        if (acc.scanned) {
+          scannedCount++;
+          totFree += freeB;
+          totBusy += busyB;
+          totBuilders += totalB;
+        }
+
+        bldgList.forEach(it => {
+          if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag: "Bldg" });
+        });
+        armyList.forEach(it => {
+          if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag: "Lab" });
+        });
+        petList.forEach(it => {
+          if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag: "Pet" });
+        });
+
+        const badgeColor = !acc.scanned ? "var(--blue)" : (freeB > 0 ? "var(--green)" : "var(--red)");
+        const badgeText = !acc.scanned
+          ? `?/${totalB} Not Scanned`
+          : `${busyB}/${totalB} Active (${freeB} Free)`;
+
+        const gPct = Math.min(100, Math.round(((loot.gold || 0) / Math.max(1, acc.cap_gold || 1)) * 100));
+        const ePct = Math.min(100, Math.round(((loot.elixir || 0) / Math.max(1, acc.cap_elixir || 1)) * 100));
+        const dPct = Math.min(100, Math.round(((loot.de || 0) / 350000) * 100));
+
+        const renderList = (list, idleMsg, unavailMsg) => {
+          if (unavailMsg) return `<div class="upg-muted">${unavailMsg}</div>`;
+          if (!acc.scanned && list.length === 0) return `<div class="upg-muted">Not scanned yet</div>`;
+          if (list.length === 0) return `<div class="upg-idle">${idleMsg}</div>`;
+          return list.map(it => {
+            const eta = fmtEta(it.rem);
+            const cls = it.rem <= 0 ? "upg-eta ready" : "upg-eta";
+            return `<div class="upg-row"><span class="upg-name">• ${it.name}</span><span class="${cls}">${eta}</span></div>`;
+          }).join("");
+        };
+
+        return `
+          <article class="acc-card ${acc.is_active ? "active" : ""}">
+            <div class="acc-hdr">
+              <div class="acc-left">
+                <span class="acc-name">${acc.id}</span>
+                <span class="th-tag">TH${acc.th}</span>
+              </div>
+              <span class="b-badge" style="color:${badgeColor}">${badgeText}</span>
+            </div>
+
+            <div class="res-list">
+              <div class="res-row">
+                <span class="res-icon">🪙</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${gPct}%;background:var(--gold-bar)"></div></div>
+                <span class="res-val c-gold">${loot.gold ? fmtShort(loot.gold) : "--"}</span>
+              </div>
+              <div class="res-row">
+                <span class="res-icon">💧</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${ePct}%;background:var(--elixir-bar)"></div></div>
+                <span class="res-val c-elixir">${loot.elixir ? fmtShort(loot.elixir) : "--"}</span>
+              </div>
+              <div class="res-row">
+                <span class="res-icon">🛢️</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${dPct}%;background:var(--de-bar)"></div></div>
+                <span class="res-val c-de">${loot.de ? fmtShort(loot.de) : "--"}</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="upg-sec">
+              <div class="upg-title c-green">Builders &amp; Upgrades</div>
+              ${renderList(bldgList, "✓ All builders idle / ready", null)}
+            </div>
+            <div class="upg-sec">
+              <div class="upg-title c-blue">Lab &amp; Research</div>
+              ${renderList(armyList, "✓ Lab idle / ready", null)}
+            </div>
+            <div class="upg-sec">
+              <div class="upg-title c-purple">Hero Pets</div>
+              ${renderList(petList, "✓ Pet House idle / ready", acc.th < 14 ? "— Unlocks at TH14" : null)}
+            </div>
+
+            <div class="acc-foot">
+              <span>⚔️ ${fmtNum(bStats.battles || 0)} battles</span>
+              <span>🪙 +${fmtShort(bStats.gold_gained || 0)} • 💧 +${fmtShort(bStats.elixir_gained || 0)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("accountsGrid").innerHTML = cardsHtml;
+
+      // Update KPI Cards
+      document.getElementById("kpiBuilders").innerHTML =
+        scannedCount > 0
+          ? `<span class="c-gold">${totBusy}/${totBuilders} Busy</span> • <span class="c-green">${totFree} Free</span><br><span style="font-size:12px;color:var(--muted)">${scannedCount}/${accounts.length} villages synced</span>`
+          : `<span style="color:var(--muted)">Run "Scan All Timers" in ClashPilot</span>`;
+
+      const sess = meta.session || {};
+      document.getElementById("kpiSession").innerHTML =
+        `<span class="c-gold">🪙 ${fmtNum(sess.gold)}</span><br><span class="c-elixir">💧 ${fmtNum(sess.elixir)}</span> • <span class="c-de">🛢️ ${fmtNum(sess.de)}</span>`;
+
+      document.getElementById("kpiVelocity").innerHTML =
+        `<span class="c-green">G/hr: ${fmtNum(sess.g_hr)}</span><br><span class="c-elixir">E/hr: ${fmtNum(sess.e_hr)}</span> • <span class="c-de">DE/hr: ${fmtNum(sess.de_hr)}</span>`;
+
+      const lt = meta.lifetime || {};
+      document.getElementById("kpiLifetime").innerHTML =
+        `<span>⚔️ ${fmtNum(lt.battles)} Battles</span><br><span class="c-gold">${fmtShort(lt.gold)} G</span> • <span class="c-elixir">${fmtShort(lt.elixir)} E</span> • <span class="c-de">${fmtShort(lt.de)} DE</span>`;
+
+      // Timeline
+      timeline.sort((a, b) => a.rem - b.rem);
+      const tlEl = document.getElementById("timelineGrid");
+      if (timeline.length === 0) {
+        tlEl.innerHTML = `<div class="upg-muted">No active upgrade timers yet. Click "Scan All Timers" or "Sync Now" in ClashPilot.</div>`;
+      } else {
+        tlEl.innerHTML = timeline.slice(0, 8).map(t => `
+          <div class="tl-item">
+            <span><strong>${t.acc}</strong> • ${t.label} <span style="color:var(--muted)">(${t.tag})</span></span>
+            <span class="tl-eta ${t.rem <= 0 ? "ready" : ""}">${fmtEta(t.rem)}</span>
+          </div>
+        `).join("");
+      }
+
+      // Recent Battles
+      document.getElementById("battleCountLbl").textContent = `Showing latest ${battles.length}`;
+      const tbody = document.getElementById("battlesBody");
+      if (battles.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">No battles recorded yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = battles.slice(0, 25).map(b => `
+          <tr>
+            <td style="color:var(--muted)">${(b.timestamp || "").replace("T", " ").slice(5, 16)}</td>
+            <td style="color:var(--gold);font-weight:700">${b.account_name}</td>
+            <td class="c-gold">+${fmtNum(b.gold_gained)}</td>
+            <td class="c-elixir">+${fmtNum(b.elixir_gained)}</td>
+            <td class="c-de">+${fmtNum(b.de_gained)}</td>
+            <td>${Number(b.duration_sec || 0).toFixed(0)}s</td>
+            <td style="color:var(--muted)">${b.exit_reason}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    async function fetchStats(manual = false) {
+      const errBanner = document.getElementById("errBanner");
+      try {
+        const res = await fetch(`stats.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status} — Make sure ClashPilot has synced stats.json at least once.`);
+        latestData = await res.json();
+        errBanner.style.display = "none";
+        renderAll();
+      } catch (err) {
+        errBanner.textContent = `Could not load stats.json yet (${err.message}). In ClashPilot -> Settings & Alerts -> click "SYNC NOW".`;
+        errBanner.style.display = "block";
+      }
+    }
+
+    fetchStats();
+    setInterval(() => fetchStats(false), 30000);
+    setInterval(() => { if (latestData) renderAll(); }, 1000);
+  </script>
+</body>
+</html>
