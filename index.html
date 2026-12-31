@@ -3,253 +3,451 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClashPilot — Live Multi-Account Dashboard</title>
+  <title>ClashPilot — Live Village Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-topbar: #0c121e;
-      --bg-card: #111827;
-      --bg-card-alt: #162033;
-      --bg-input: #0a0f1a;
-      --border: #1e293b;
+      --bg-main: #060913;
+      --bg-card: rgba(17, 24, 39, 0.78);
+      --bg-card-solid: #111827;
+      --bg-surface: rgba(10, 15, 28, 0.82);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-bright: rgba(245, 176, 65, 0.55);
       --txt: #f8fafc;
       --muted: #94a3b8;
+      --dim: #64748b;
       --gold: #f5b041;
-      --gold-bar: #eab308;
-      --elixir-bar: #c026d3;
-      --de-bar: #94a3b8;
+      --gold-bright: #fde047;
+      --elixir: #e879f9;
+      --de: #cbd5e1;
       --blue: #38bdf8;
       --green: #10b981;
       --purple: #c084fc;
+      --pink: #f472b6;
       --red: #f43f5e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg-main);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.13), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% -5%, rgba(245, 176, 65, 0.11), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 50% 105%, rgba(192, 132, 252, 0.08), transparent 60%);
+      background-attachment: fixed;
       color: var(--txt);
       line-height: 1.45;
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header */
+    /* Glass Top Header */
     .topbar {
-      background: var(--bg-topbar);
+      background: rgba(9, 13, 24, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 22px;
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
-    .brand { display: flex; flex-direction: column; }
-    .brand-title { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
-    .brand-sub { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.8px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 22px rgba(245, 176, 65, 0.35);
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #fde047, #f5b041, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.6px; }
 
-    .status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pill {
-      background: var(--bg-card-alt);
+      background: rgba(22, 32, 51, 0.85);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 14px;
+      padding: 6px 13px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      color: var(--txt);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-    .dot.idle { background: var(--blue); }
-    .dot.err { background: var(--red); }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    .dot.idle { background: var(--blue); box-shadow: 0 0 8px var(--blue); animation: none; }
+    .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
 
     .btn {
-      background: #0284c7;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff;
-      border: none;
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 10px;
       padding: 7px 14px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: transform 0.12s, filter 0.15s;
     }
-    .btn:hover { background: #0ea5e9; }
+    .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
 
     .container {
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 0 auto;
-      padding: 18px 18px 0;
+      padding: 20px 20px 0;
     }
 
-    /* KPI Hero Row */
+    /* Executive KPI Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
     .kpi-card {
       background: var(--bg-card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent, var(--blue)), transparent);
+      opacity: 0.7;
     }
     .kpi-label {
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
       color: var(--muted);
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
-    .kpi-value {
-      font-family: Consolas, "SFMono-Regular", monospace;
-      font-size: 15px;
+    .kpi-main {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 18px;
       font-weight: 700;
       color: var(--txt);
-      line-height: 1.5;
+      margin-bottom: 3px;
     }
-    .c-gold { color: #facc15; }
-    .c-elixir { color: #e879f9; }
-    .c-de { color: #cbd5e1; }
+    .kpi-sub {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .c-gold { color: var(--gold-bright); }
+    .c-elixir { color: var(--elixir); }
+    .c-de { color: var(--de); }
     .c-green { color: var(--green); }
     .c-blue { color: var(--blue); }
     .c-purple { color: var(--purple); }
+    .c-pink { color: var(--pink); }
     .c-red { color: var(--red); }
 
-    /* Timeline Banner */
-    .section-card {
+    /* Section Panels */
+    .panel {
       background: var(--bg-card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
     }
-    .section-hdr {
+    .panel-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Timeline Pills */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 10px;
+    }
+    .tl-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
-    .section-title { font-size: 14px; font-weight: 800; color: var(--gold); }
-    .timeline-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 8px;
-    }
-    .tl-item {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       font-size: 12px;
     }
+    .tl-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .tl-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tl-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .cat-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .tl-eta {
-      font-family: Consolas, monospace;
+      font-family: "JetBrains Mono", monospace;
       font-weight: 700;
+      font-size: 12px;
       color: var(--gold);
+      background: rgba(245, 176, 65, 0.12);
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      padding: 3px 8px;
+      border-radius: 8px;
       white-space: nowrap;
     }
-    .tl-eta.ready { color: var(--green); }
+    .tl-eta.ready { color: var(--green); background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
 
-    /* Accounts 3-Column Grid */
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .f-btn {
+      background: rgba(17, 24, 39, 0.8);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .f-btn:hover { color: var(--txt); border-color: rgba(148, 163, 184, 0.35); }
+    .f-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Village Cards Grid */
     .accounts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(385px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
     }
     .acc-card {
       background: var(--bg-card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.2s;
+      gap: 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .acc-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(148, 163, 184, 0.3);
     }
     .acc-card.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(245, 176, 65, 0.35);
+      border-color: var(--border-bright);
+      box-shadow: 0 0 28px rgba(245, 176, 65, 0.12), inset 0 0 0 1px rgba(245, 176, 65, 0.2);
     }
+
     .acc-hdr {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .acc-left { display: flex; align-items: center; gap: 8px; }
-    .acc-name { font-size: 16px; font-weight: 800; }
+    .acc-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .acc-name { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
     .th-tag {
-      background: #1f293d;
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.3);
       color: var(--gold);
-      font-family: Consolas, monospace;
+      font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
     }
+    .live-tag {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .max-tag {
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
     .b-badge {
-      background: #16243d;
-      font-family: Consolas, monospace;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 8px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
     }
 
-    /* Resource Bars */
-    .res-list { display: flex; flex-direction: column; gap: 5px; }
+    /* Loot Box with "as of Xm ago" */
+    .loot-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .loot-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .loot-hdr-title { font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .as-of-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .as-of-pill.stale {
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.10);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
     .res-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-    .res-icon { width: 18px; text-align: center; }
+    .res-icon { width: 18px; text-align: center; font-size: 13px; }
     .bar-track {
       flex: 1;
       height: 8px;
-      background: var(--bg-input);
+      background: rgba(15, 23, 42, 0.95);
       border-radius: 999px;
       overflow: hidden;
     }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+    .bar-gold { background: linear-gradient(90deg, #ca8a04, #facc15); }
+    .bar-elixir { background: linear-gradient(90deg, #a21caf, #e879f9); }
+    .bar-de { background: linear-gradient(90deg, #475569, #cbd5e1); }
     .res-val {
-      width: 58px;
+      width: 64px;
       text-align: right;
-      font-family: Consolas, monospace;
+      font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       font-weight: 700;
     }
 
-    .divider { height: 1px; background: var(--border); }
-
-    /* Upgrade Sections */
-    .upg-sec { display: flex; flex-direction: column; gap: 3px; }
-    .upg-title { font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
+    /* At-a-Glance 5-Category Upgrade Status Grid */
+    .upg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .upg-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .upg-box.full-span { grid-column: 1 / -1; }
+    .upg-box-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .upg-cnt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
     .upg-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      padding: 1px 0 1px 6px;
+      gap: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
     }
-    .upg-name { color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
-    .upg-eta { color: var(--gold); font-weight: 700; }
+    .upg-name { color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .upg-eta { color: var(--gold); font-weight: 700; white-space: nowrap; }
     .upg-eta.ready { color: var(--green); }
-    .upg-idle { color: var(--green); font-family: Consolas, monospace; font-size: 12px; padding-left: 6px; }
-    .upg-muted { color: var(--muted); font-family: Consolas, monospace; font-size: 12px; padding-left: 6px; }
+    .upg-idle { color: var(--green); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600; }
+    .upg-muted { color: var(--dim); font-family: "JetBrains Mono", monospace; font-size: 11px; }
 
     .acc-foot {
       margin-top: auto;
@@ -259,15 +457,15 @@
       justify-content: space-between;
       font-size: 11px;
       color: var(--muted);
-      font-family: Consolas, monospace;
+      font-family: "JetBrains Mono", monospace;
     }
 
     /* Recent Battles Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
-    td { font-family: Consolas, monospace; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { font-family: "JetBrains Mono", monospace; }
     tr:hover td { background: rgba(56, 189, 248, 0.05); }
 
     .banner-err {
@@ -281,24 +479,27 @@
       display: none;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .accounts-grid { grid-template-columns: 1fr; }
+      .upg-grid { grid-template-columns: 1fr; }
       .topbar { padding: 12px 14px; }
-      .container { padding: 12px 12px 0; }
+      .container { padding: 14px 12px 0; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">CLASHPILOT LIVE</div>
-      <div class="brand-sub" id="subMeta">MULTI-ACCOUNT TRACKER • LOADING...</div>
+      <div class="brand-icon">⚔️</div>
+      <div>
+        <div class="brand-title">CLASHPILOT LIVE</div>
+        <div class="brand-sub" id="subMeta">MULTI-ACCOUNT COMMAND • LOADING...</div>
+      </div>
     </div>
     <div class="status-strip">
       <div class="pill"><span class="dot idle" id="stateDot"></span><span id="stateText">CONNECTING...</span></div>
       <div class="pill">👤 <span id="activeAcc">--</span></div>
-      <div class="pill">🔄 Cycle #<span id="cycleNum">0</span></div>
-      <div class="pill">🕒 <span id="updatedAt">--</span></div>
+      <div class="pill">🕒 Synced <span id="updatedAgo" style="color:var(--blue)">--</span></div>
       <button class="btn" onclick="fetchStats(true)">↻ Refresh</button>
     </div>
   </header>
@@ -306,52 +507,67 @@
   <main class="container">
     <div class="banner-err" id="errBanner"></div>
 
-    <!-- KPI Strip -->
+    <!-- Executive KPI Strip -->
     <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label c-gold">All-Account Builders</div>
-        <div class="kpi-value" id="kpiBuilders">--</div>
+      <div class="kpi-card" style="--accent: var(--gold)">
+        <div class="kpi-label c-gold">Builders Across All Villages</div>
+        <div class="kpi-main" id="kpiBuilders">--</div>
+        <div class="kpi-sub" id="kpiBuildersSub">Waiting for sync...</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label c-blue">Session Total Gained</div>
-        <div class="kpi-value" id="kpiSession">--</div>
+      <div class="kpi-card" style="--accent: var(--green)">
+        <div class="kpi-label c-green">Max-Loot Villages</div>
+        <div class="kpi-main" id="kpiMaxLoot">--</div>
+        <div class="kpi-sub" id="kpiMaxLootSub">Switches ONLY at max loot</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label c-green">Farming Velocity</div>
-        <div class="kpi-value" id="kpiVelocity">--</div>
+      <div class="kpi-card" style="--accent: var(--blue)">
+        <div class="kpi-label c-blue">Session Gained &amp; Velocity</div>
+        <div class="kpi-main" id="kpiSession">--</div>
+        <div class="kpi-sub" id="kpiVelocity">--</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label c-purple">Lifetime Totals</div>
-        <div class="kpi-value" id="kpiLifetime">--</div>
+      <div class="kpi-card" style="--accent: var(--purple)">
+        <div class="kpi-label c-purple">Lifetime Telemetry</div>
+        <div class="kpi-main" id="kpiLifetime">--</div>
+        <div class="kpi-sub" id="kpiLifetimeSub">--</div>
       </div>
     </section>
 
     <!-- Soonest Finishing Timeline -->
-    <section class="section-card">
-      <div class="section-hdr">
-        <div class="section-title">⏱️ Soonest Finishing Upgrades Across All Villages</div>
-        <div style="font-size:11px;color:var(--muted)" id="autoRefreshLbl">Auto-refreshing every 30s</div>
+    <section class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title c-gold">⏱️ Soonest Finishing Upgrades</div>
+        <div style="font-size:11px;color:var(--muted)" id="autoRefreshLbl">Live ticking • Auto-fetches every 30s</div>
       </div>
       <div class="timeline-grid" id="timelineGrid">
         <div class="upg-muted">Waiting for stats.json...</div>
       </div>
     </section>
 
-    <!-- 9 Village Cards -->
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group" id="filterGroup">
+        <button class="f-btn active" data-filter="all" onclick="setFilter('all')">All Villages</button>
+        <button class="f-btn" data-filter="max" onclick="setFilter('max')">🪙 Max Loot</button>
+        <button class="f-btn" data-filter="free" onclick="setFilter('free')">🔨 Free Builders</button>
+        <button class="f-btn" data-filter="upgrading" onclick="setFilter('upgrading')">⚡ Upgrading Now</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted)" id="visibleCountLbl">Showing all villages</div>
+    </div>
+
+    <!-- Village Cards -->
     <section class="accounts-grid" id="accountsGrid"></section>
 
     <!-- Recent Battles -->
-    <section class="section-card">
-      <div class="section-hdr">
-        <div class="section-title" style="color:var(--blue)">⚔️ Recent Battles</div>
+    <section class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title c-blue">⚔️ Recent Battles</div>
         <div style="font-size:11px;color:var(--muted)" id="battleCountLbl">0 recorded</div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Account</th>
+              <th>When</th>
+              <th>Village</th>
               <th>Gold</th>
               <th>Elixir</th>
               <th>Dark</th>
@@ -369,6 +585,7 @@
 
   <script>
     let latestData = null;
+    let activeFilter = "all";
 
     function fmtNum(n) {
       return Number(n || 0).toLocaleString();
@@ -376,9 +593,22 @@
 
     function fmtShort(n) {
       n = Number(n || 0);
-      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(2).replace(/\.00$/, "") + "M";
       if (n >= 1_000) return Math.round(n / 1_000) + "k";
       return String(n);
+    }
+
+    function fmtAgo(epochSec) {
+      if (!epochSec || epochSec <= 0) return "not synced";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000 - epochSec));
+      if (diff < 60) return "just now";
+      const mins = Math.floor(diff / 60);
+      if (mins < 60) return `${mins} min${mins === 1 ? "" : "s"} ago`;
+      const hrs = Math.floor(mins / 60);
+      const remM = mins % 60;
+      if (hrs < 24) return remM > 0 ? `${hrs}h ${remM}m ago` : `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
     }
 
     function fmtEta(sec) {
@@ -394,6 +624,21 @@
       return `${s}s`;
     }
 
+    function setFilter(f) {
+      activeFilter = f;
+      document.querySelectorAll("#filterGroup .f-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === f);
+      });
+      renderAll();
+    }
+
+    function parseEpochFallback(isoStr, epochVal) {
+      if (epochVal && epochVal > 0) return epochVal;
+      if (!isoStr) return 0;
+      const ms = Date.parse(isoStr);
+      return isNaN(ms) ? 0 : ms / 1000;
+    }
+
     function renderAll() {
       if (!latestData) return;
       const nowSec = Date.now() / 1000;
@@ -403,41 +648,44 @@
 
       // Header
       document.getElementById("subMeta").textContent =
-        `MULTI-ACCOUNT TRACKER • ${meta.version || "v5.1.0"} • ${accounts.length} VILLAGES`;
+        `MAX-LOOT TRACKER • ${meta.version || "v6.0.0"} • ${accounts.length} VILLAGES`;
       document.getElementById("stateText").textContent = meta.bot_state || "IDLE";
       const dot = document.getElementById("stateDot");
       dot.className = "dot" + (meta.bot_state === "ERROR_STATE" ? " err" : (meta.running ? "" : " idle"));
       document.getElementById("activeAcc").textContent = meta.active_account || "--";
-      document.getElementById("cycleNum").textContent = meta.cycle_count || 0;
-      document.getElementById("updatedAt").textContent = meta.updated_pretty || meta.updated_at || "--";
+      document.getElementById("updatedAgo").textContent = fmtAgo(parseEpochFallback(meta.updated_at, meta.updated_epoch));
 
-      // KPIs
-      let totFree = 0, totBusy = 0, totBuilders = 0, scannedCount = 0;
+      // Aggregate KPIs & build enriched account models
+      let totFree = 0, totBusy = 0, totBuilders = 0, scannedCount = 0, maxLootCount = 0;
       const timeline = [];
 
-      const cardsHtml = accounts.map(acc => {
+      const enriched = accounts.map(acc => {
         const bInfo = acc.builders_info || {};
         const loot = acc.loot || {};
-        const upgs = acc.upgrades || { BUILDING: [], ARMY: [], PET: [] };
+        const upgs = acc.upgrades || {};
         const bStats = acc.battle_stats || {};
 
-        // Recalculate live free/busy builders based on finish_epoch vs browser clock
-        const bldgList = (upgs.BUILDING || []).map(it => ({
-          name: it.name,
-          rem: Math.max(0, Math.floor((it.finish_epoch || 0) - nowSec))
-        }));
-        const armyList = (upgs.ARMY || []).map(it => ({
-          name: it.name,
-          rem: Math.max(0, Math.floor((it.finish_epoch || 0) - nowSec))
-        }));
-        const petList = (upgs.PET || []).map(it => ({
+        const mapCat = (arr) => (arr || []).map(it => ({
           name: it.name,
           rem: Math.max(0, Math.floor((it.finish_epoch || 0) - nowSec))
         }));
 
+        const bldgList = mapCat(upgs.BUILDING);
+        const heroList = mapCat(upgs.HERO);
+        const troopList = mapCat(upgs.TROOP || upgs.ARMY);
+        const spellList = mapCat(upgs.SPELL);
+        const petList = mapCat(upgs.PET);
+
         const totalB = bInfo.total || acc.builders || 5;
-        let busyB = bldgList.filter(x => x.rem > 0).length;
-        let freeB = Math.max(0, totalB - busyB);
+        const activeBuilders = bldgList.filter(x => x.rem > 0).length + heroList.filter(x => x.rem > 0).length;
+        const busyB = Math.min(totalB, activeBuilders);
+        const freeB = Math.max(0, totalB - busyB);
+
+        const capG = Math.max(1, acc.cap_gold || 1);
+        const capE = Math.max(1, acc.cap_elixir || 1);
+        const isMax = Boolean(acc.max_loot || bInfo.storages_full || ((loot.gold || 0) >= capG && (loot.elixir || 0) >= capE));
+        if (isMax) maxLootCount++;
+
         if (acc.scanned) {
           scannedCount++;
           totFree += freeB;
@@ -445,77 +693,139 @@
           totBuilders += totalB;
         }
 
-        bldgList.forEach(it => {
-          if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag: "Bldg" });
-        });
-        armyList.forEach(it => {
-          if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag: "Lab" });
-        });
-        petList.forEach(it => {
-          if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag: "Pet" });
-        });
+        const pushTL = (list, tag, color) => {
+          list.forEach(it => {
+            if (it.rem > 0) timeline.push({ rem: it.rem, acc: acc.id, label: it.name, tag, color });
+          });
+        };
+        pushTL(bldgList, "Building", "var(--green)");
+        pushTL(heroList, "Hero", "var(--gold)");
+        pushTL(troopList, "Troop", "var(--blue)");
+        pushTL(spellList, "Spell", "var(--pink)");
+        pushTL(petList, "Pet", "var(--purple)");
 
+        const hasAnyActive = (bldgList.some(x => x.rem > 0) || heroList.some(x => x.rem > 0) ||
+                              troopList.some(x => x.rem > 0) || spellList.some(x => x.rem > 0) ||
+                              petList.some(x => x.rem > 0));
+
+        const lootEpoch = parseEpochFallback(loot.updated_at, loot.updated_epoch);
+
+        return {
+          acc, bInfo, loot, lootEpoch, bStats,
+          bldgList, heroList, troopList, spellList, petList,
+          totalB, busyB, freeB, capG, capE, isMax, hasAnyActive
+        };
+      });
+
+      // Filter villages
+      const filtered = enriched.filter(e => {
+        if (activeFilter === "max") return e.isMax;
+        if (activeFilter === "free") return e.acc.scanned && e.freeB > 0;
+        if (activeFilter === "upgrading") return e.hasAnyActive;
+        return true;
+      });
+      document.getElementById("visibleCountLbl").textContent =
+        `Showing ${filtered.length} of ${accounts.length} villages`;
+
+      const renderCatRows = (list, scanned, idleMsg, unavailMsg) => {
+        if (unavailMsg) return `<div class="upg-muted">${unavailMsg}</div>`;
+        if (!scanned && list.length === 0) return `<div class="upg-muted">Not synced</div>`;
+        if (list.length === 0) return `<div class="upg-idle">${idleMsg}</div>`;
+        return list.map(it => {
+          const eta = fmtEta(it.rem);
+          const cls = it.rem <= 0 ? "upg-eta ready" : "upg-eta";
+          return `<div class="upg-row"><span class="upg-name">${it.name}</span><span class="${cls}">${eta}</span></div>`;
+        }).join("");
+      };
+
+      const cardsHtml = filtered.map(e => {
+        const { acc, loot, lootEpoch, bStats, bldgList, heroList, troopList, spellList, petList, totalB, busyB, freeB, capG, capE, isMax } = e;
         const badgeColor = !acc.scanned ? "var(--blue)" : (freeB > 0 ? "var(--green)" : "var(--red)");
-        const badgeText = !acc.scanned
-          ? `?/${totalB} Not Scanned`
-          : `${busyB}/${totalB} Active (${freeB} Free)`;
+        const badgeText = !acc.scanned ? `?/${totalB} Builders` : `${busyB}/${totalB} Busy • ${freeB} Free`;
 
-        const gPct = Math.min(100, Math.round(((loot.gold || 0) / Math.max(1, acc.cap_gold || 1)) * 100));
-        const ePct = Math.min(100, Math.round(((loot.elixir || 0) / Math.max(1, acc.cap_elixir || 1)) * 100));
+        const gPct = Math.min(100, Math.round(((loot.gold || 0) / capG) * 100));
+        const ePct = Math.min(100, Math.round(((loot.elixir || 0) / capE) * 100));
         const dPct = Math.min(100, Math.round(((loot.de || 0) / 350000) * 100));
 
-        const renderList = (list, idleMsg, unavailMsg) => {
-          if (unavailMsg) return `<div class="upg-muted">${unavailMsg}</div>`;
-          if (!acc.scanned && list.length === 0) return `<div class="upg-muted">Not scanned yet</div>`;
-          if (list.length === 0) return `<div class="upg-idle">${idleMsg}</div>`;
-          return list.map(it => {
-            const eta = fmtEta(it.rem);
-            const cls = it.rem <= 0 ? "upg-eta ready" : "upg-eta";
-            return `<div class="upg-row"><span class="upg-name">• ${it.name}</span><span class="${cls}">${eta}</span></div>`;
-          }).join("");
-        };
+        const lootAgeTxt = lootEpoch > 0 ? `as of ${fmtAgo(lootEpoch)}` : "as of --";
+        const isStale = !lootEpoch || ((nowSec - lootEpoch) > 3600);
 
         return `
           <article class="acc-card ${acc.is_active ? "active" : ""}">
             <div class="acc-hdr">
-              <div class="acc-left">
+              <div class="acc-title-wrap">
                 <span class="acc-name">${acc.id}</span>
                 <span class="th-tag">TH${acc.th}</span>
+                ${acc.is_active ? `<span class="live-tag">ACTIVE</span>` : ""}
+                ${isMax ? `<span class="max-tag">MAX LOOT</span>` : ""}
               </div>
               <span class="b-badge" style="color:${badgeColor}">${badgeText}</span>
             </div>
 
-            <div class="res-list">
+            <!-- Current Loot with "as of (X mins ago)" -->
+            <div class="loot-box">
+              <div class="loot-hdr">
+                <span class="loot-hdr-title">Current Loot</span>
+                <span class="as-of-pill ${isStale ? "stale" : ""}">${lootAgeTxt}</span>
+              </div>
               <div class="res-row">
                 <span class="res-icon">🪙</span>
-                <div class="bar-track"><div class="bar-fill" style="width:${gPct}%;background:var(--gold-bar)"></div></div>
+                <div class="bar-track"><div class="bar-fill bar-gold" style="width:${gPct}%"></div></div>
                 <span class="res-val c-gold">${loot.gold ? fmtShort(loot.gold) : "--"}</span>
               </div>
               <div class="res-row">
                 <span class="res-icon">💧</span>
-                <div class="bar-track"><div class="bar-fill" style="width:${ePct}%;background:var(--elixir-bar)"></div></div>
+                <div class="bar-track"><div class="bar-fill bar-elixir" style="width:${ePct}%"></div></div>
                 <span class="res-val c-elixir">${loot.elixir ? fmtShort(loot.elixir) : "--"}</span>
               </div>
               <div class="res-row">
                 <span class="res-icon">🛢️</span>
-                <div class="bar-track"><div class="bar-fill" style="width:${dPct}%;background:var(--de-bar)"></div></div>
+                <div class="bar-track"><div class="bar-fill bar-de" style="width:${dPct}%"></div></div>
                 <span class="res-val c-de">${loot.de ? fmtShort(loot.de) : "--"}</span>
               </div>
             </div>
 
-            <div class="divider"></div>
+            <!-- At-a-Glance Upgrade Status: Buildings, Heroes, Troops, Spells, Pets -->
+            <div class="upg-grid">
+              <div class="upg-box full-span">
+                <div class="upg-box-hdr">
+                  <span class="c-green">🔨 Buildings &amp; Traps</span>
+                  <span class="upg-cnt">${bldgList.length}</span>
+                </div>
+                ${renderCatRows(bldgList, acc.scanned, "✓ No building upgrades running", null)}
+              </div>
 
-            <div class="upg-sec">
-              <div class="upg-title c-green">Builders &amp; Upgrades</div>
-              ${renderList(bldgList, "✓ All builders idle / ready", null)}
-            </div>
-            <div class="upg-sec">
-              <div class="upg-title c-blue">Lab &amp; Research</div>
-              ${renderList(armyList, "✓ Lab idle / ready", null)}
-            </div>
-            <div class="upg-sec">
-              <div class="upg-title c-purple">Hero Pets</div>
-              ${renderList(petList, "✓ Pet House idle / ready", acc.th < 14 ? "— Unlocks at TH14" : null)}
+              <div class="upg-box">
+                <div class="upg-box-hdr">
+                  <span class="c-gold">👑 Heroes</span>
+                  <span class="upg-cnt">${heroList.length}</span>
+                </div>
+                ${renderCatRows(heroList, acc.scanned, "✓ All ready", null)}
+              </div>
+
+              <div class="upg-box">
+                <div class="upg-box-hdr">
+                  <span class="c-blue">⚔️ Troops / Siege</span>
+                  <span class="upg-cnt">${troopList.length}</span>
+                </div>
+                ${renderCatRows(troopList, acc.scanned, "✓ Idle", null)}
+              </div>
+
+              <div class="upg-box">
+                <div class="upg-box-hdr">
+                  <span class="c-pink">🧪 Spells</span>
+                  <span class="upg-cnt">${spellList.length}</span>
+                </div>
+                ${renderCatRows(spellList, acc.scanned, "✓ Idle", null)}
+              </div>
+
+              <div class="upg-box">
+                <div class="upg-box-hdr">
+                  <span class="c-purple">🐾 Hero Pets</span>
+                  <span class="upg-cnt">${petList.length}</span>
+                </div>
+                ${renderCatRows(petList, acc.scanned, "✓ Idle", acc.th < 14 ? "TH14+ only" : null)}
+              </div>
             </div>
 
             <div class="acc-foot">
@@ -526,41 +836,48 @@
         `;
       }).join("");
 
-      document.getElementById("accountsGrid").innerHTML = cardsHtml;
+      document.getElementById("accountsGrid").innerHTML =
+        cardsHtml || `<div class="panel" style="grid-column:1/-1;color:var(--muted)">No villages match the selected filter.</div>`;
 
       // Update KPI Cards
-      document.getElementById("kpiBuilders").innerHTML =
-        scannedCount > 0
-          ? `<span class="c-gold">${totBusy}/${totBuilders} Busy</span> • <span class="c-green">${totFree} Free</span><br><span style="font-size:12px;color:var(--muted)">${scannedCount}/${accounts.length} villages synced</span>`
-          : `<span style="color:var(--muted)">Run "Scan All Timers" in ClashPilot</span>`;
+      if (scannedCount > 0) {
+        document.getElementById("kpiBuilders").innerHTML = `<span class="c-gold">${totBusy}/${totBuilders} Busy</span>`;
+        document.getElementById("kpiBuildersSub").innerHTML = `<span class="c-green">${totFree} Free</span> • ${scannedCount}/${accounts.length} synced`;
+      } else {
+        document.getElementById("kpiBuilders").textContent = "Not synced";
+        document.getElementById("kpiBuildersSub").textContent = "Start ClashPilot to sync JSON";
+      }
+
+      document.getElementById("kpiMaxLoot").innerHTML = `<span class="c-green">${maxLootCount} / ${accounts.length}</span>`;
+      document.getElementById("kpiMaxLootSub").textContent = maxLootCount > 0 ? "Storages full & ready" : "Farming to max loot";
 
       const sess = meta.session || {};
-      document.getElementById("kpiSession").innerHTML =
-        `<span class="c-gold">🪙 ${fmtNum(sess.gold)}</span><br><span class="c-elixir">💧 ${fmtNum(sess.elixir)}</span> • <span class="c-de">🛢️ ${fmtNum(sess.de)}</span>`;
-
-      document.getElementById("kpiVelocity").innerHTML =
-        `<span class="c-green">G/hr: ${fmtNum(sess.g_hr)}</span><br><span class="c-elixir">E/hr: ${fmtNum(sess.e_hr)}</span> • <span class="c-de">DE/hr: ${fmtNum(sess.de_hr)}</span>`;
+      document.getElementById("kpiSession").innerHTML = `<span class="c-gold">🪙 ${fmtShort(sess.gold)}</span> • <span class="c-elixir">💧 ${fmtShort(sess.elixir)}</span>`;
+      document.getElementById("kpiVelocity").textContent = `G/hr: ${fmtShort(sess.g_hr)} • E/hr: ${fmtShort(sess.e_hr)} • DE/hr: ${fmtShort(sess.de_hr)}`;
 
       const lt = meta.lifetime || {};
-      document.getElementById("kpiLifetime").innerHTML =
-        `<span>⚔️ ${fmtNum(lt.battles)} Battles</span><br><span class="c-gold">${fmtShort(lt.gold)} G</span> • <span class="c-elixir">${fmtShort(lt.elixir)} E</span> • <span class="c-de">${fmtShort(lt.de)} DE</span>`;
+      document.getElementById("kpiLifetime").textContent = `${fmtNum(lt.battles)} Battles`;
+      document.getElementById("kpiLifetimeSub").textContent = `${fmtShort(lt.gold)} G • ${fmtShort(lt.elixir)} E • ${fmtShort(lt.de)} DE`;
 
       // Timeline
       timeline.sort((a, b) => a.rem - b.rem);
       const tlEl = document.getElementById("timelineGrid");
       if (timeline.length === 0) {
-        tlEl.innerHTML = `<div class="upg-muted">No active upgrade timers yet. Click "Scan All Timers" or "Sync Now" in ClashPilot.</div>`;
+        tlEl.innerHTML = `<div class="upg-muted">No active upgrade timers synced yet.</div>`;
       } else {
         tlEl.innerHTML = timeline.slice(0, 8).map(t => `
           <div class="tl-item">
-            <span><strong>${t.acc}</strong> • ${t.label} <span style="color:var(--muted)">(${t.tag})</span></span>
+            <div class="tl-left">
+              <div class="tl-title">${t.label}</div>
+              <div class="tl-meta"><span class="cat-dot" style="background:${t.color}"></span><strong>${t.acc}</strong> • ${t.tag}</div>
+            </div>
             <span class="tl-eta ${t.rem <= 0 ? "ready" : ""}">${fmtEta(t.rem)}</span>
           </div>
         `).join("");
       }
 
       // Recent Battles
-      document.getElementById("battleCountLbl").textContent = `Showing latest ${battles.length}`;
+      document.getElementById("battleCountLbl").textContent = `Latest ${battles.length} battles`;
       const tbody = document.getElementById("battlesBody");
       if (battles.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">No battles recorded yet.</td></tr>`;
@@ -583,12 +900,12 @@
       const errBanner = document.getElementById("errBanner");
       try {
         const res = await fetch(`stats.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status} — Make sure ClashPilot has synced stats.json at least once.`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         latestData = await res.json();
         errBanner.style.display = "none";
         renderAll();
       } catch (err) {
-        errBanner.textContent = `Could not load stats.json yet (${err.message}). In ClashPilot -> Settings & Alerts -> click "SYNC NOW".`;
+        errBanner.textContent = `Waiting for stats.json (${err.message}). In ClashPilot -> Settings -> click "SYNC NOW".`;
         errBanner.style.display = "block";
       }
     }
